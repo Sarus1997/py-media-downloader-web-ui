@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About - YouTube Downloader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gradient-to-br from-purple-600 to-pink-500 min-h-screen">
+    <div id="navbar"></div>
+
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-xl mt-10">
+      <h1 class="text-3xl font-bold text-purple-700 mb-4">About</h1>
+      <p class="text-gray-700">
+        เว็บไซต์นี้ช่วยให้คุณดาวน์โหลดวิดีโอและออดิโอจาก YouTube, TikTok,
+        Dailymotion และอื่น ๆ ได้อย่างง่ายดาย พร้อมเลือกคุณภาพและบิตเรตของไฟล์
+        audio ได้ตามต้องการ
+      </p>
+    </div>
+
+    <div id="footer"></div>
+
+    <script type="module">
+      import Navbar from "/static/components/navbar.js";
+      import Footer from "/static/components/footer.js";
+      document.getElementById("navbar").innerHTML = Navbar();
+      document.getElementById("footer").innerHTML = Footer();
+    </script>
+  </body>
+</html>
