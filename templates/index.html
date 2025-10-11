@@ -18,51 +18,83 @@
           🎬 YouTube Downloader
         </h1>
 
-        {% if not ffmpeg_ok %}
-        <div
-          class="bg-yellow-100 text-yellow-800 p-3 rounded-lg mb-4 text-sm text-center"
-        >
-          ⚙️ ระบบยังไม่ได้ติดตั้ง <b>FFmpeg</b><br />
-          จะดาวน์โหลดเฉพาะวิดีโอแบบ <b>มีภาพหรือเสียงในตัว</b><br />
-          (คุณภาพอาจต่ำกว่าแบบรวมเสียง+ภาพ)
-        </div>
-        {% endif %}
-
-        <form method="post" action="/download" class="space-y-4">
+        <!-- Step 1: Input URL -->
+        <form id="fetchForm" class="space-y-4">
           <input
             type="text"
+            id="url"
             name="url"
-            placeholder="วางลิงก์ YouTube"
+            placeholder="วางลิงก์ YouTube หรือเว็บอื่นๆ"
             class="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
             required
           />
-          <div class="flex items-center space-x-4">
-            <label class="flex items-center space-x-2">
-              <input type="radio" name="mode" value="video" checked />
-              <span>Video (mp4)</span>
-            </label>
-            <label class="flex items-center space-x-2">
-              <input type="radio" name="mode" value="audio" />
-              <span>Audio (mp3)</span>
-            </label>
-          </div>
-          <div>
-            <label class="block text-sm mb-1 text-gray-600"
-              >Bitrate (ใช้เมื่อ Audio):</label
+          <div class="flex justify-center">
+            <button
+              type="submit"
+              class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition"
             >
-            <select name="bitrate" class="border rounded-lg p-2 w-full">
-              <option>320K</option>
-              <option>192K</option>
-              <option>128K</option>
-            </select>
+              🔍 ตรวจสอบวิดีโอ
+            </button>
           </div>
-          <button
-            type="submit"
-            class="bg-purple-600 text-white px-4 py-2 rounded-lg w-full hover:bg-purple-700 transition"
-          >
-            ดาวน์โหลด
-          </button>
         </form>
+
+        <!-- Step 2: แสดงผล -->
+        <div id="videoInfo" class="hidden mt-6">
+          <img id="thumbnail" class="w-full rounded-lg mb-3" />
+          <h2 id="title" class="font-semibold text-lg mb-4"></h2>
+
+          <form
+            id="downloadForm"
+            method="post"
+            action="/download"
+            class="space-y-4"
+          >
+            <input type="hidden" name="url" id="videoUrl" />
+
+            <!-- Mode Switch -->
+            <div class="flex space-x-4 justify-center mb-2">
+              <label class="flex items-center space-x-2">
+                <input type="radio" name="mode" value="video" checked />
+                <span>🎥 Video (mp4)</span>
+              </label>
+              <label class="flex items-center space-x-2">
+                <input type="radio" name="mode" value="audio" />
+                <span>🎧 Audio (mp3)</span>
+              </label>
+            </div>
+
+            <!-- Video Options -->
+            <div id="videoOptions">
+              <label class="block text-sm mb-1 text-gray-600"
+                >เลือกความละเอียด:</label
+              >
+              <select
+                name="format_id"
+                id="formatSelect"
+                class="border rounded-lg p-2 w-full"
+              ></select>
+            </div>
+
+            <!-- Audio Options -->
+            <div id="audioOptions" class="hidden">
+              <label class="block text-sm mb-1 text-gray-600"
+                >เลือก Bitrate (เฉพาะ Audio):</label
+              >
+              <select name="bitrate" class="border rounded-lg p-2 w-full">
+                <option>320K</option>
+                <option>192K</option>
+                <option>128K</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              class="bg-green-600 text-white px-4 py-2 rounded-lg w-full hover:bg-green-700 transition"
+            >
+              ⬇️ ดาวน์โหลด
+            </button>
+          </form>
+        </div>
 
         {% if success %}
         <div class="mt-6 text-center">
@@ -86,6 +118,57 @@
 
       document.getElementById("navbar").innerHTML = Navbar();
       document.getElementById("footer").innerHTML = Footer();
+    </script>
+
+    <script>
+      const fetchForm = document.getElementById("fetchForm");
+      const videoInfo = document.getElementById("videoInfo");
+      const videoOptions = document.getElementById("videoOptions");
+      const audioOptions = document.getElementById("audioOptions");
+
+      fetchForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("url").value.trim();
+        if (!url) return;
+        const res = await fetch("/fetch_info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          alert("❌ " + data.error);
+          return;
+        }
+
+        videoInfo.classList.remove("hidden");
+        document.getElementById("thumbnail").src = data.thumbnail;
+        document.getElementById("title").innerText = data.title;
+        document.getElementById("videoUrl").value = url;
+
+        const select = document.getElementById("formatSelect");
+        select.innerHTML = "";
+        data.formats.forEach((f) => {
+          const opt = document.createElement("option");
+          opt.value = f.format_id;
+          opt.textContent = `${f.resolution} (${f.ext})`;
+          select.appendChild(opt);
+        });
+      });
+
+      // toggle audio/video UI
+      document.addEventListener("change", (e) => {
+        if (e.target.name === "mode") {
+          if (e.target.value === "video") {
+            videoOptions.classList.remove("hidden");
+            audioOptions.classList.add("hidden");
+          } else {
+            audioOptions.classList.remove("hidden");
+            videoOptions.classList.add("hidden");
+          }
+        }
+      });
     </script>
   </body>
 </html>
