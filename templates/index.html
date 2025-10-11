@@ -17,6 +17,17 @@
         <h1 class="text-2xl font-bold mb-6 text-center text-purple-700">
           🎬 YouTube Downloader
         </h1>
+
+        {% if not ffmpeg_ok %}
+        <div
+          class="bg-yellow-100 text-yellow-800 p-3 rounded-lg mb-4 text-sm text-center"
+        >
+          ⚙️ ระบบยังไม่ได้ติดตั้ง <b>FFmpeg</b><br />
+          จะดาวน์โหลดเฉพาะวิดีโอแบบ <b>มีภาพหรือเสียงในตัว</b><br />
+          (คุณภาพอาจต่ำกว่าแบบรวมเสียง+ภาพ)
+        </div>
+        {% endif %}
+
         <form method="post" action="/download" class="space-y-4">
           <input
             type="text"
